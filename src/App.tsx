@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { marked } from 'marked';
 import './App.css';
-import { Document as PdfDocument, Page, Text as PdfText, View as PdfView, StyleSheet as PdfStyleSheet, Image as PdfImage, pdf as pdfRenderer } from '@react-pdf/renderer';
+import { jsPDF } from 'jspdf';
 import { Document as DocxDocument, Packer, Paragraph, Table as DocxTable, TableRow, TableCell, WidthType, HeadingLevel, TextRun } from 'docx';
 import { User, Building, Settings, Briefcase, BarChart, Trophy, Laptop, Phone } from "lucide-react";
 import gifOverrides, { GifOverridesMap, GifOverride } from './gif-overrides';
@@ -1117,70 +1117,76 @@ const MessageActions: React.FC<{
 
   const generatePDF = async () => {
     try {
-      const styles = PdfStyleSheet.create({
-        page: { padding: 36, fontSize: 11 },
-        title: { fontSize: 16, marginBottom: 12, color: '#111827' },
-        paragraph: { marginBottom: 8, lineHeight: 1.4, color: '#1f2937' },
-        sectionTitle: { fontSize: 13, marginTop: 12, marginBottom: 6, color: '#111827' },
-        table: { display: 'table', width: 'auto', marginVertical: 8, borderStyle: 'solid', borderWidth: 1, borderColor: '#d1d5db' },
-        tableRow: { flexDirection: 'row' },
-        tableHeader: { backgroundColor: '#f3f4f6', fontWeight: 'bold' },
-        tableCell: { flexGrow: 1, padding: 6, borderRightWidth: 1, borderRightColor: '#d1d5db' },
-        lastCell: { borderRightWidth: 0 },
-        tableTitle: { fontSize: 12, marginBottom: 4, color: '#374151' }
-      });
+      const doc = new jsPDF('p', 'pt', 'a4');
+      const margin = 36;
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const contentWidth = pageWidth - margin * 2;
+      let y = margin;
 
+      const addHeading = (text: string) => {
+        doc.setFontSize(16);
+        doc.setTextColor(17, 24, 39);
+        const lines = doc.splitTextToSize(text, contentWidth);
+        lines.forEach((line: string) => {
+          if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+          doc.text(line, margin, y);
+          y += 20;
+        });
+        doc.setFontSize(11);
+        doc.setTextColor(31, 41, 55);
+      };
+
+      const addParagraph = (text: string) => {
+        const lines = doc.splitTextToSize(text, contentWidth);
+        lines.forEach((line: string) => {
+          if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+          doc.text(line, margin, y);
+          y += 16;
+        });
+        y += 4;
+      };
+
+      if (message.query) addHeading(message.query);
       const plain = buildPlainAnswer();
-      const paras = plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+      plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean).forEach(p => addParagraph(p));
+
       const tables = message.response?.tables || [];
+      const drawTable = (tbl: Table) => {
+        if (tbl.title) addParagraph(tbl.title);
+        const headers = (tbl.headers && tbl.headers.length) ? tbl.headers : Array(tbl.rows[0]?.length || 1).fill('');
+        const rows = tbl.rows || [];
+        const cols = headers.length;
+        const colWidth = contentWidth / Math.max(1, cols);
+        const baseRowHeight = 18;
+
+        const drawRow = (cells: string[], isHeader: boolean) => {
+          const heights = cells.map((c) => doc.splitTextToSize(String(c ?? ''), colWidth - 8).length * 12);
+          const rowHeight = Math.max(baseRowHeight, Math.max(...heights));
+          if (y + rowHeight > pageHeight - margin) { doc.addPage(); y = margin; }
+          for (let c = 0; c < cols; c++) {
+            const x = margin + c * colWidth;
+            doc.rect(x, y - (rowHeight - 12), colWidth, rowHeight);
+            const textLines = doc.splitTextToSize(String(cells[c] ?? ''), colWidth - 8);
+            doc.setFont(undefined, isHeader ? 'bold' : 'normal');
+            let ty = y;
+            textLines.forEach((ln: string) => { doc.text(ln, x + 4, ty); ty += 12; });
+          }
+          y += rowHeight;
+        };
+
+        drawRow(headers, true);
+        rows.forEach(r => drawRow(r, false));
+        y += 8;
+      };
+      tables.forEach(drawTable);
+
       const files = message.response?.file_links || [];
+      if (files.length) { addParagraph('Files'); files.forEach(f => addParagraph(`• ${f.title}: ${f.url}`)); }
       const pages = message.response?.related_content || [];
+      if (pages.length) { addParagraph('Related Pages'); pages.forEach(p => addParagraph(`• ${p.title}: ${p.url}`)); }
 
-      const TableView: React.FC<{ t: Table }> = ({ t }) => (
-        <PdfView style={styles.table}>
-          {t.title ? <PdfText style={styles.tableTitle}>{t.title}</PdfText> : null}
-          {t.headers && t.headers.length ? (
-            <PdfView style={[styles.tableRow, styles.tableHeader]}>
-              {t.headers.map((h, i) => (
-                <PdfText key={i} style={[styles.tableCell, i === t.headers.length - 1 ? styles.lastCell : undefined]}>{h}</PdfText>
-              ))}
-            </PdfView>
-          ) : null}
-          {t.rows.map((r, ri) => (
-            <PdfView key={ri} style={styles.tableRow}>
-              {r.map((c, ci) => (
-                <PdfText key={ci} style={[styles.tableCell, ci === r.length - 1 ? styles.lastCell : undefined]}>{c}</PdfText>
-              ))}
-            </PdfView>
-          ))}
-        </PdfView>
-      );
-
-      const doc = (
-        <PdfDocument>
-          <Page size="A4" style={styles.page}>
-            {message.query ? <PdfText style={styles.title}>{message.query}</PdfText> : null}
-            {paras.map((p, i) => (
-              <PdfText key={i} style={styles.paragraph}>{p}</PdfText>
-            ))}
-            {tables.length ? <PdfText style={styles.sectionTitle}>Tables</PdfText> : null}
-            {tables.map((t, i) => (<TableView key={i} t={t} />))}
-            {files.length ? <PdfText style={styles.sectionTitle}>Files</PdfText> : null}
-            {files.map((f, i) => (<PdfText key={i} style={styles.paragraph}>• {f.title}: {f.url}</PdfText>))}
-            {pages.length ? <PdfText style={styles.sectionTitle}>Related Pages</PdfText> : null}
-            {pages.map((p, i) => (<PdfText key={i} style={styles.paragraph}>• {p.title}: {p.url}</PdfText>))}
-          </Page>
-        </PdfDocument>
-      );
-
-      const instance = pdfRenderer(doc);
-      const blob = await instance.toBlob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'hutech-response.pdf';
-      a.click();
-      URL.revokeObjectURL(url);
+      doc.save('hutech-response.pdf');
     } catch (error) {
       console.error('PDF generation failed:', error);
       alert('PDF export failed. Please try again.');

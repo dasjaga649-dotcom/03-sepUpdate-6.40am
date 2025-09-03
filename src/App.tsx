@@ -1159,6 +1159,22 @@ const MessageActions: React.FC<{
       const plain = buildPlainAnswer();
       plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean).forEach(p => addParagraph(p));
 
+      const imgItems = (message.response?.related_content || []).filter(i => i.image) as { image: string; title?: string }[];
+      if (imgItems.length) {
+        for (const it of imgItems) {
+          try {
+            const dataUrl = await fetchImageDataUrl(it.image);
+            const { width, height } = await getImageNaturalSize(dataUrl);
+            const scale = Math.min((contentWidth) / Math.max(1, width), 1);
+            const w = Math.min(contentWidth, Math.round(width * scale));
+            const h = Math.round(height * scale);
+            if (y + h > pageHeight - margin) { doc.addPage(); y = margin; }
+            doc.addImage(dataUrl, 'PNG', margin, y, w, h);
+            y += h + 12;
+          } catch {}
+        }
+      }
+
       const tables = message.response?.tables || [];
       const drawTable = (tbl: Table) => {
         if (tbl.title) addParagraph(tbl.title);
@@ -1281,6 +1297,14 @@ const MessageActions: React.FC<{
       paras.forEach(p => {
         children.push(new Paragraph({ children: [new TextRun({ text: p })] }));
       });
+
+      const imgItems = (message.response?.related_content || []).filter(i => i.image) as { image: string; title?: string }[];
+      for (const it of imgItems) {
+        try {
+          const bytes = await fetchImageBytes(it.image);
+          children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 520, height: 200 } } as any) ], spacing: { after: 200 } }));
+        } catch {}
+      }
 
       const tables = message.response?.tables || [];
       tables.forEach(tbl => {
@@ -2346,6 +2370,15 @@ const fetchImageBytes = async (src: string): Promise<Uint8Array> => {
   const res = await fetch(proxied);
   const buf = await res.arrayBuffer();
   return new Uint8Array(buf);
+};
+
+const getImageNaturalSize = (dataUrl: string): Promise<{ width: number; height: number }> => {
+  return new Promise((resolve) => {
+    const im = new Image();
+    im.onload = () => resolve({ width: im.naturalWidth || im.width, height: im.naturalHeight || im.height });
+    im.onerror = () => resolve({ width: 400, height: 150 });
+    im.src = dataUrl;
+  });
 };
 
 const getExportableImageUrl = (src: string): string => {

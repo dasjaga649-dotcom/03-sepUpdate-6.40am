@@ -132,14 +132,14 @@ function App() {
   }, [showMenu]);
 
   const todayKey = () => new Date().toISOString().slice(0,10);
-  const loadDaily = () => {
+  const loadDaily = useCallback(() => {
     try {
       const raw = localStorage.getItem('__dailyQ');
       const obj = raw ? JSON.parse(raw) as { date: string; count: number } : null;
       if (!obj || obj.date !== todayKey()) return { date: todayKey(), count: 0 };
       return obj;
     } catch { return { date: todayKey(), count: 0 }; }
-  };
+  }, []);
   const saveDaily = (count: number) => {
     try { localStorage.setItem('__dailyQ', JSON.stringify({ date: todayKey(), count })); } catch {}
   };

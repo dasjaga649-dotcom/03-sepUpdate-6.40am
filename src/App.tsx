@@ -87,7 +87,7 @@ function App() {
   const menuRef = useRef<HTMLDivElement>(null);
   const [dailyCount, setDailyCount] = useState<number>(0);
   const [showLimitModal, setShowLimitModal] = useState<boolean>(false);
-  const [limitForm, setLimitForm] = useState({ name: '', email: '', company: '', phone: '', subject: '', message: '', agree: false, captcha: '' });
+  const [limitForm, setLimitForm] = useState({ name: '', email: '', company: '', phone: '', message: '', agree: false, captcha: '' });
   const [limitStatus, setLimitStatus] = useState<{ submitting: boolean; success: boolean; error: string }>({ submitting: false, success: false, error: '' });
   const [limitCaptcha, setLimitCaptcha] = useState<{ a: number; b: number; op: '+' | '-' | '*'; answer: number }>({ a: 7, b: 2, op: '+', answer: 9 });
   const genCaptcha = () => {
@@ -720,12 +720,12 @@ function App() {
                   e.preventDefault();
                   setLimitStatus({ submitting: true, success: false, error: '' });
                   const { name, email, phone, company, message, agree, captcha } = limitForm;
-                  if (!name.trim() || !email.trim() || !phone.trim() || !limitForm.subject.trim()) { setLimitStatus({ submitting: false, success: false, error: 'Please fill required fields.' }); return; }
+                  if (!name.trim() || !email.trim() || !phone.trim()) { setLimitStatus({ submitting: false, success: false, error: 'Please fill required fields.' }); return; }
                   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setLimitStatus({ submitting: false, success: false, error: 'Enter a valid email.' }); return; }
                   if (!agree) { setLimitStatus({ submitting: false, success: false, error: 'Please accept the privacy policy.' }); return; }
                   const expected = limitCaptcha.answer;
                   if (Number(captcha) !== expected) { setLimitStatus({ submitting: false, success: false, error: 'Captcha answer is incorrect.' }); return; }
-                  const payload = { subject: limitForm.subject || 'Contact Form', name, email, mobile: phone, company, message };
+                  const payload = { subject: 'contact forms Husqy', name, email, mobile: phone, company, message };
                   const hook = ((process.env.REACT_APP_N8N_WEBHOOK || process.env.REACT_APP_FORM_WEBHOOK) || '').toString().trim();
                   try {
                     if (hook) {
@@ -757,10 +757,6 @@ function App() {
                     <label className="limit-label">Phone*</label>
                     <input className="limit-input" value={limitForm.phone} onChange={(e) => setLimitForm({ ...limitForm, phone: e.target.value })} required />
                   </div>
-                </div>
-                <div>
-                  <label className="limit-label">Subject*</label>
-                  <input className="limit-input" value={limitForm.subject} onChange={(e) => setLimitForm({ ...limitForm, subject: e.target.value })} required />
                 </div>
                 <div>
                   <label className="limit-label">Please tell us more about what you need.</label>
@@ -1715,7 +1711,7 @@ const BotMessage: React.FC<{
 
 // Inline contact form component used when daily limit is reached
 const InlineContactForm: React.FC = () => {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -1770,14 +1766,14 @@ const InlineContactForm: React.FC = () => {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.subject.trim()) { setError('Please fill required fields.'); return; }
+    if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) { setError('Please fill required fields.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { setError('Enter a valid email.'); return; }
     if (captchaInput.trim().toLowerCase() !== captchaText.toLowerCase()) { setError('Captcha answer is incorrect.'); return; }
     setSubmitting(true);
     try {
       const hook = ((process.env.REACT_APP_N8N_WEBHOOK || process.env.REACT_APP_FORM_WEBHOOK) || '').toString().trim();
       if (!hook) { setError('Form service not configured.'); setSubmitting(false); return; }
-      const payload = { subject: form.subject || 'Contact Form', name: form.name, email: form.email, mobile: form.phone, company: form.company, message: form.message };
+      const payload = { subject: 'contact forms Husqy', name: form.name, email: form.email, mobile: form.phone, company: form.company, message: form.message };
       const res = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setSuccess(true);
@@ -1819,10 +1815,6 @@ const InlineContactForm: React.FC = () => {
               <label className="limit-label">Phone*</label>
               <input className="limit-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
             </div>
-          </div>
-          <div>
-            <label className="limit-label">Subject*</label>
-            <input className="limit-input" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} required />
           </div>
           <div>
             <label className="limit-label">Please tell us more about what you need.</label>

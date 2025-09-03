@@ -89,7 +89,7 @@ function App() {
   const [limitForm, setLimitForm] = useState({ name: '', email: '', company: '', phone: '', message: '', agree: false, captcha: '' });
   const [limitStatus, setLimitStatus] = useState<{ submitting: boolean; success: boolean; error: string }>({ submitting: false, success: false, error: '' });
   const [limitCaptcha, setLimitCaptcha] = useState<{ a: number; b: number; op: '+' | '-' | '*'; answer: number }>({ a: 7, b: 2, op: '+', answer: 9 });
-  const genCaptcha = () => {
+  const genCaptcha = useCallback(() => {
     const ops: Array<'+' | '-' | '*'> = ['+', '-', '*'];
     const op = ops[Math.floor(Math.random() * ops.length)];
     let a = 1 + Math.floor(Math.random() * 9);
@@ -97,7 +97,7 @@ function App() {
     if (op === '-' && b > a) [a, b] = [b, a];
     const answer = op === '+' ? a + b : op === '-' ? a - b : a * b;
     setLimitCaptcha({ a, b, op, answer });
-  };
+  }, []);
   useEffect(() => { if (showLimitModal) { genCaptcha(); } }, [showLimitModal]);
 
   // Auto-scroll to bottom when new messages are added

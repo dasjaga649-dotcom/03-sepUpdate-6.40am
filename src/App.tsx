@@ -1176,7 +1176,7 @@ const MessageActions: React.FC<{
             const x = margin + c * colWidth;
             doc.rect(x, y - (rowHeight - 12), colWidth, rowHeight);
             const textLines = doc.splitTextToSize(String(cells[c] ?? ''), colWidth - 8);
-            doc.setFont(undefined, isHeader ? 'bold' : 'normal');
+            doc.setFont('helvetica', isHeader ? 'bold' : 'normal');
             let ty = y;
             textLines.forEach((ln: string) => { doc.text(ln, x + 4, ty); ty += 12; });
           }

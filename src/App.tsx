@@ -1151,7 +1151,7 @@ const MessageActions: React.FC<{
       try {
         const dataUrl = await fetchImageDataUrl(logoUrl);
         doc.addImage(dataUrl, 'PNG', margin, y, 140, 46);
-        y += 56;
+        y += 48;
       } catch {}
 
       if (message.query) addHeading(message.query);
@@ -1170,7 +1170,7 @@ const MessageActions: React.FC<{
             const h = Math.round(height * scale);
             if (y + h > pageHeight - margin) { doc.addPage(); y = margin; }
             doc.addImage(dataUrl, 'PNG', margin, y, w, h);
-            y += h + 12;
+            y += h + 8;
           } catch {}
         }
       }

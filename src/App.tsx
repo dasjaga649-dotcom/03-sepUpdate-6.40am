@@ -85,20 +85,6 @@ function App() {
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [dailyCount, setDailyCount] = useState<number>(0);
-  const [showLimitModal, setShowLimitModal] = useState<boolean>(false);
-  const [limitForm, setLimitForm] = useState({ name: '', email: '', company: '', phone: '', message: '', agree: false, captcha: '' });
-  const [limitStatus, setLimitStatus] = useState<{ submitting: boolean; success: boolean; error: string }>({ submitting: false, success: false, error: '' });
-  const [limitCaptcha, setLimitCaptcha] = useState<{ a: number; b: number; op: '+' | '-' | '*'; answer: number }>({ a: 7, b: 2, op: '+', answer: 9 });
-  const genCaptcha = useCallback(() => {
-    const ops: Array<'+' | '-' | '*'> = ['+', '-', '*'];
-    const op = ops[Math.floor(Math.random() * ops.length)];
-    let a = 1 + Math.floor(Math.random() * 9);
-    let b = 1 + Math.floor(Math.random() * 9);
-    if (op === '-' && b > a) [a, b] = [b, a];
-    const answer = op === '+' ? a + b : op === '-' ? a - b : a * b;
-    setLimitCaptcha({ a, b, op, answer });
-  }, []);
-  useEffect(() => { if (showLimitModal) { genCaptcha(); } }, [showLimitModal, genCaptcha]);
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -693,86 +679,6 @@ function App() {
 
       </div>
 
-      {/* Contact Limit Modal + Form */}
-      {showLimitModal && (
-        <div className="share-modal-overlay" role="dialog" aria-modal="true">
-          <div className="share-card" role="document">
-            <div className="share-card-header">
-              <div className="share-card-title">Daily limit reached</div>
-              <button className="share-close" onClick={() => setShowLimitModal(false)} aria-label="Close">×</button>
-            </div>
-
-            <div className="limit-contact-top">
-              <div className="limit-contact-title">For more information, contact</div>
-              <div className="limit-contact-row">
-                <div>📧 Email: <a href="mailto:gaurav@hutechsolutions.in">gaurav@hutechsolutions.in</a></div>
-                <div>📞 Mobile: 8867487771</div>
-              </div>
-            </div>
-
-            {limitStatus.success ? (
-              <div className="limit-success">Thanks! We’ve received your request and will get back to you soon.</div>
-            ) : (
-              <form
-                className="limit-form"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setLimitStatus({ submitting: true, success: false, error: '' });
-                  const { name, email, phone, company, message, agree, captcha } = limitForm;
-                  if (!name.trim() || !email.trim() || !phone.trim()) { setLimitStatus({ submitting: false, success: false, error: 'Please fill required fields.' }); return; }
-                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setLimitStatus({ submitting: false, success: false, error: 'Enter a valid email.' }); return; }
-                  if (!agree) { setLimitStatus({ submitting: false, success: false, error: 'Please accept the privacy policy.' }); return; }
-                  const expected = limitCaptcha.answer;
-                  if (Number(captcha) !== expected) { setLimitStatus({ submitting: false, success: false, error: 'Captcha answer is incorrect.' }); return; }
-                  const payload = { subject: 'contact forms Husqy', name, email, mobile: phone, company, message };
-                  const hook = resolveWebhook();
-                  try {
-                    if (hook) {
-                      const res = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                      setLimitStatus({ submitting: false, success: true, error: '' });
-                    } else {
-                      setLimitStatus({ submitting: false, success: false, error: 'Form webhook not configured. Please add your n8n webhook URL.' });
-                    }
-                  } catch (err: any) {
-                    setLimitStatus({ submitting: false, success: false, error: 'Could not submit. Please try again.' });
-                  }
-                }}
-              >
-                <div className="limit-form-grid">
-                  <div>
-                    <label className="limit-label">Full name*</label>
-                    <input className="limit-input" value={limitForm.name} onChange={(e) => setLimitForm({ ...limitForm, name: e.target.value })} required />
-                  </div>
-                  <div>
-                    <label className="limit-label">Email*</label>
-                    <input type="email" className="limit-input" value={limitForm.email} onChange={(e) => setLimitForm({ ...limitForm, email: e.target.value })} required />
-                  </div>
-                  <div>
-                    <label className="limit-label">Company</label>
-                    <input className="limit-input" value={limitForm.company} onChange={(e) => setLimitForm({ ...limitForm, company: e.target.value })} />
-                  </div>
-                  <div>
-                    <label className="limit-label">Phone*</label>
-                    <input className="limit-input" value={limitForm.phone} onChange={(e) => setLimitForm({ ...limitForm, phone: e.target.value })} required />
-                  </div>
-                </div>
-                <div>
-                  <label className="limit-label">Please tell us more about what you need.</label>
-                  <textarea className="limit-textarea" rows={4} value={limitForm.message} onChange={(e) => setLimitForm({ ...limitForm, message: e.target.value })} />
-                </div>
-                <label className="limit-check"><input type="checkbox" checked={limitForm.agree} onChange={(e) => setLimitForm({ ...limitForm, agree: e.target.checked })} /> <span>I agree to the Privacy Policy.</span></label>
-                <div className="limit-captcha-row">
-                  <label className="limit-label">Solve this: {limitCaptcha.a} {limitCaptcha.op} {limitCaptcha.b} = ?</label>
-                  <input className="limit-input small" value={limitForm.captcha} onChange={(e) => setLimitForm({ ...limitForm, captcha: e.target.value })} />
-                </div>
-                {limitStatus.error && <div className="limit-error">{limitStatus.error}</div>}
-                <button type="submit" className="limit-submit" disabled={limitStatus.submitting}>{limitStatus.submitting ? 'Submitting…' : 'Submit'}</button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Chat Input Form with Menu */}
       <div className="sticky bottom-0 bg-white py-4 chat-input-sticky">

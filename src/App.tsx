@@ -1663,7 +1663,7 @@ const InlineContactForm: React.FC = () => {
     setCaptchaInput('');
     setTimeout(() => drawCaptcha(t), 0);
   }, []);
-  useEffect(() => { genCaptcha(); }, []);
+  useEffect(() => { genCaptcha(); }, [genCaptcha]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

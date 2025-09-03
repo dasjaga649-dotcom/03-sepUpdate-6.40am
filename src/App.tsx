@@ -98,7 +98,7 @@ function App() {
     const answer = op === '+' ? a + b : op === '-' ? a - b : a * b;
     setLimitCaptcha({ a, b, op, answer });
   }, []);
-  useEffect(() => { if (showLimitModal) { genCaptcha(); } }, [showLimitModal]);
+  useEffect(() => { if (showLimitModal) { genCaptcha(); } }, [showLimitModal, genCaptcha]);
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {

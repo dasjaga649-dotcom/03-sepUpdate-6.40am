@@ -1154,7 +1154,6 @@ const MessageActions: React.FC<{
         y += 54;
       } catch {}
 
-      addHeading('Husqy Ai');
       if (message.query) addHeading(message.query);
 
       const plain = buildPlainAnswer();
@@ -1271,8 +1270,6 @@ const MessageActions: React.FC<{
         const bytes = await fetchImageBytes(logoUrl);
         children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 360, height: 120 } }) ] }));
       } catch {}
-
-      children.push(new Paragraph({ text: 'Husqy Ai', heading: HeadingLevel.HEADING_2 }));
 
       if (message.query) {
         children.push(new Paragraph({ text: message.query, heading: HeadingLevel.HEADING_1 }));

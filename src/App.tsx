@@ -2053,15 +2053,6 @@ const AnswerGifSmart: React.FC<{ query?: string; answer?: string; related?: Rela
       return false;
     };
 
-    const strictFallbacks = [
-      'business teamwork animation gif',
-      'office building gif',
-      'technology innovation gif',
-      'customer support animation gif',
-      'globe rotation minimal icon gif',
-      'map location pin minimal icon gif',
-      'abstract network nodes minimal animation gif'
-    ];
 
     const keywordMap: Record<string, string> = {
       office: 'map location pin',

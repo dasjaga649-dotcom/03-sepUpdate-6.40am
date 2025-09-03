@@ -1614,7 +1614,7 @@ const InlineContactForm: React.FC = () => {
     setSubmitting(true);
     try {
       const hook = (hookUrl || resolveWebhook()).trim();
-      if (!hook) { setError('Form service not configured. Please add your n8n webhook URL below.'); setSubmitting(false); return; }
+      if (!hook) { setError('Form service not configured.'); setSubmitting(false); return; }
       const payload = { subject: 'contact forms Husqy', name: form.name, email: form.email, mobile: form.phone, company: form.company, message: form.message };
       const res = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1662,13 +1662,6 @@ const InlineContactForm: React.FC = () => {
             <label className="limit-label">Please tell us more about what you need.</label>
             <textarea className="limit-textarea" rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
           </div>
-
-          {!hookUrl && (
-            <div>
-              <label className="limit-label">Webhook URL (n8n)</label>
-              <input className="limit-input" placeholder="https://your-n8n-host/webhook/xxxx" value={hookUrl} onChange={(e) => { const v = e.target.value; setHookUrl(v); try { localStorage.setItem('__n8n_hook', v.trim()); } catch {} }} />
-            </div>
-          )}
 
           <div className="captcha-row-inline">
             <button type="button" className="captcha-refresh" onClick={genCaptcha} aria-label="Refresh captcha">↻</button>

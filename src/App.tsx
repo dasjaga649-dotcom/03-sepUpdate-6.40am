@@ -1268,7 +1268,7 @@ const MessageActions: React.FC<{
       const logoUrl = 'https://cdn.builder.io/api/v1/image/assets%2Fdc4265ec2f2449c79371971938c19898%2F496df066ecdc418c994b8726633ae9a3?format=png&width=800';
       try {
         const bytes = await fetchImageBytes(logoUrl);
-        children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 360, height: 120 } }) ] }));
+        children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 360, height: 120 } } as any) ] }));
       } catch {}
 
       if (message.query) {

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { marked } from 'marked';
 import './App.css';
 import { jsPDF } from 'jspdf';
-import { Document as DocxDocument, Packer, Paragraph, Table as DocxTable, TableRow, TableCell, WidthType, HeadingLevel, TextRun } from 'docx';
+import { Document as DocxDocument, Packer, Paragraph, Table as DocxTable, TableRow, TableCell, WidthType, HeadingLevel, TextRun, ImageRun } from 'docx';
 import { User, Building, Settings, Briefcase, BarChart, Trophy, Laptop, Phone } from "lucide-react";
 import gifOverrides, { GifOverridesMap, GifOverride } from './gif-overrides';
 
@@ -1147,7 +1147,16 @@ const MessageActions: React.FC<{
         y += 4;
       };
 
+      const logoUrl = 'https://cdn.builder.io/api/v1/image/assets%2Fdc4265ec2f2449c79371971938c19898%2F496df066ecdc418c994b8726633ae9a3?format=png&width=800';
+      try {
+        const dataUrl = await fetchImageDataUrl(logoUrl);
+        doc.addImage(dataUrl, 'PNG', margin, y, 140, 46);
+        y += 54;
+      } catch {}
+
+      addHeading('Husqy Ai');
       if (message.query) addHeading(message.query);
+
       const plain = buildPlainAnswer();
       plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean).forEach(p => addParagraph(p));
 
@@ -1256,6 +1265,14 @@ const MessageActions: React.FC<{
   const generateDOCX = async () => {
     try {
       const children: (Paragraph | DocxTable)[] = [];
+
+      const logoUrl = 'https://cdn.builder.io/api/v1/image/assets%2Fdc4265ec2f2449c79371971938c19898%2F496df066ecdc418c994b8726633ae9a3?format=png&width=800';
+      try {
+        const bytes = await fetchImageBytes(logoUrl);
+        children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 360, height: 120 } }) ] }));
+      } catch {}
+
+      children.push(new Paragraph({ text: 'Husqy Ai', heading: HeadingLevel.HEADING_2 }));
 
       if (message.query) {
         children.push(new Paragraph({ text: message.query, heading: HeadingLevel.HEADING_1 }));
@@ -2474,6 +2491,25 @@ const preprocessResponse = (text: string): string => {
   processedText = processedText.replace(/^(#+)(?! )/gm, '$1 ');
   processedText = processedText.replace(/^(\s*>)(?! )/gm, '$1 ');
   return processedText.trim();
+};
+
+const fetchImageDataUrl = async (src: string): Promise<string> => {
+  const proxied = getExportableImageUrl(src);
+  const res = await fetch(proxied);
+  const blob = await res.blob();
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Image load failed'));
+    reader.readAsDataURL(blob);
+  });
+};
+
+const fetchImageBytes = async (src: string): Promise<Uint8Array> => {
+  const proxied = getExportableImageUrl(src);
+  const res = await fetch(proxied);
+  const buf = await res.arrayBuffer();
+  return new Uint8Array(buf);
 };
 
 const getExportableImageUrl = (src: string): string => {

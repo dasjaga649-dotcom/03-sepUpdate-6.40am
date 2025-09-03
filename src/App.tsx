@@ -725,14 +725,14 @@ function App() {
                   const expected = limitCaptcha.answer;
                   if (Number(captcha) !== expected) { setLimitStatus({ submitting: false, success: false, error: 'Captcha answer is incorrect.' }); return; }
                   const payload = { subject: 'contact forms Husqy', name, email, mobile: phone, company, message };
-                  const hook = ((process.env.REACT_APP_N8N_WEBHOOK || process.env.REACT_APP_FORM_WEBHOOK) || '').toString().trim();
+                  const hook = resolveWebhook();
                   try {
                     if (hook) {
                       const res = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                       if (!res.ok) throw new Error(`HTTP ${res.status}`);
                       setLimitStatus({ submitting: false, success: true, error: '' });
                     } else {
-                      setLimitStatus({ submitting: false, success: false, error: 'Form webhook not configured. Please try again later.' });
+                      setLimitStatus({ submitting: false, success: false, error: 'Form webhook not configured. Please add your n8n webhook URL.' });
                     }
                   } catch (err: any) {
                     setLimitStatus({ submitting: false, success: false, error: 'Could not submit. Please try again.' });
@@ -1697,6 +1697,8 @@ const InlineContactForm: React.FC = () => {
   }, []);
   useEffect(() => { genCaptcha(); }, [genCaptcha]);
 
+  const [hookUrl, setHookUrl] = useState<string>(() => resolveWebhook());
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -1705,8 +1707,8 @@ const InlineContactForm: React.FC = () => {
     if (captchaInput.trim().toLowerCase() !== captchaText.toLowerCase()) { setError('Captcha answer is incorrect.'); return; }
     setSubmitting(true);
     try {
-      const hook = ((process.env.REACT_APP_N8N_WEBHOOK || process.env.REACT_APP_FORM_WEBHOOK) || '').toString().trim();
-      if (!hook) { setError('Form service not configured.'); setSubmitting(false); return; }
+      const hook = (hookUrl || resolveWebhook()).trim();
+      if (!hook) { setError('Form service not configured. Please add your n8n webhook URL below.'); setSubmitting(false); return; }
       const payload = { subject: 'contact forms Husqy', name: form.name, email: form.email, mobile: form.phone, company: form.company, message: form.message };
       const res = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1754,6 +1756,13 @@ const InlineContactForm: React.FC = () => {
             <label className="limit-label">Please tell us more about what you need.</label>
             <textarea className="limit-textarea" rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
           </div>
+
+          {!hookUrl && (
+            <div>
+              <label className="limit-label">Webhook URL (n8n)</label>
+              <input className="limit-input" placeholder="https://your-n8n-host/webhook/xxxx" value={hookUrl} onChange={(e) => { const v = e.target.value; setHookUrl(v); try { localStorage.setItem('__n8n_hook', v.trim()); } catch {} }} />
+            </div>
+          )}
 
           <div className="captcha-row-inline">
             <button type="button" className="captcha-refresh" onClick={genCaptcha} aria-label="Refresh captcha">↻</button>

@@ -1151,7 +1151,7 @@ const MessageActions: React.FC<{
       try {
         const dataUrl = await fetchImageDataUrl(logoUrl);
         doc.addImage(dataUrl, 'PNG', margin, y, 140, 46);
-        y += 54;
+        y += 70;
       } catch {}
 
       if (message.query) addHeading(message.query);
@@ -1269,6 +1269,7 @@ const MessageActions: React.FC<{
       try {
         const bytes = await fetchImageBytes(logoUrl);
         children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 360, height: 120 } } as any) ] }));
+        children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 300 } }));
       } catch {}
 
       if (message.query) {

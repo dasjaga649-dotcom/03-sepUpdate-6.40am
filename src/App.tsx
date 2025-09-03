@@ -1170,7 +1170,7 @@ const MessageActions: React.FC<{
             const h = Math.round(height * scale);
             if (y + h > pageHeight - margin) { doc.addPage(); y = margin; }
             doc.addImage(dataUrl, 'PNG', margin, y, w, h);
-            y += h + 12;
+            y += h + 16;
           } catch {}
         }
       }

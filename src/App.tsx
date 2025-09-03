@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { marked } from 'marked';
 import './App.css';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
-import { Document as DocxDocument, Packer, Paragraph, Table as DocxTable, ImageRun } from 'docx';
+import { Document as PdfDocument, Page, Text as PdfText, View as PdfView, StyleSheet as PdfStyleSheet, Image as PdfImage, pdf as pdfRenderer } from '@react-pdf/renderer';
+import { Document as DocxDocument, Packer, Paragraph, Table as DocxTable, TableRow, TableCell, WidthType, HeadingLevel, TextRun } from 'docx';
 import { User, Building, Settings, Briefcase, BarChart, Trophy, Laptop, Phone } from "lucide-react";
 import gifOverrides, { GifOverridesMap, GifOverride } from './gif-overrides';
 
@@ -1118,132 +1117,70 @@ const MessageActions: React.FC<{
 
   const generatePDF = async () => {
     try {
-      const buildExportHtml = (): string => {
-        const htmlAnswer = safeRenderMarkdown(
-          renderIcons(
-            renderTables(message.text || '', message.response?.tables || [])
-          )
-        );
-        const relatedImages = (message.response?.related_content || [])
-          .filter(i => i.image)
-          .map(i => `<div style="margin: 10px 0;"><div style=\"font-weight:600;color:#374151;margin-bottom:6px;\">${i.title}</div><img src="${i.image}" alt="${i.title}" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px"/></div>`)
-          .join('');
-        const files = (message.response?.file_links || [])
-          .map(f => `<div style=\"margin:6px 0;\"><span>📄 </span><a href="${f.url}" target="_blank" style="color:#2563eb;text-decoration:none;">${f.title}</a></div>`)
-          .join('');
-        const pages = (message.response?.related_content || [])
-          .map(p => `<div style=\"margin:6px 0;\"><span>🔗 </span><a href="${p.url}" target="_blank" style="color:#2563eb;text-decoration:none;">${p.title}</a></div>`)
-          .join('');
-        return `
-          <div style="padding:24px; font-family: Arial, Helvetica, sans-serif; color:#1f2937; background:#fff;">
-            ${message.query ? `<h1 style=\"font-size:18px;margin:0 0 16px 0;color:#111827;\">${message.query}</h1>` : ''}
-            <div class="answer-block">${htmlAnswer}</div>
-            ${relatedImages ? `<h2 style=\"font-size:16px;margin:18px 0 8px 0;color:#111827;\">Related Images</h2>${relatedImages}` : ''}
-            ${files ? `<h2 style=\"font-size:16px;margin:18px 0 8px 0;color:#111827;\">Files</h2>${files}` : ''}
-            ${pages ? `<h2 style=\"font-size:16px;margin:18px 0 8px 0;color:#111827;\">Related Pages</h2>${pages}` : ''}
-          </div>
-        `;
-      };
+      const styles = PdfStyleSheet.create({
+        page: { padding: 36, fontSize: 11 },
+        title: { fontSize: 16, marginBottom: 12, color: '#111827' },
+        paragraph: { marginBottom: 8, lineHeight: 1.4, color: '#1f2937' },
+        sectionTitle: { fontSize: 13, marginTop: 12, marginBottom: 6, color: '#111827' },
+        table: { display: 'table', width: 'auto', marginVertical: 8, borderStyle: 'solid', borderWidth: 1, borderColor: '#d1d5db' },
+        tableRow: { flexDirection: 'row' },
+        tableHeader: { backgroundColor: '#f3f4f6', fontWeight: 'bold' },
+        tableCell: { flexGrow: 1, padding: 6, borderRightWidth: 1, borderRightColor: '#d1d5db' },
+        lastCell: { borderRightWidth: 0 },
+        tableTitle: { fontSize: 12, marginBottom: 4, color: '#374151' }
+      });
 
-      const createTempContainer = (html: string, widthPx: number): HTMLDivElement => {
-        const el = document.createElement('div');
-        el.style.position = 'fixed';
-        el.style.left = '-10000px';
-        el.style.top = '0';
-        el.style.width = `${widthPx}px`;
-        el.style.background = '#fff';
-        el.innerHTML = html;
-        document.body.appendChild(el);
-        return el;
-      };
+      const plain = buildPlainAnswer();
+      const paras = plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+      const tables = message.response?.tables || [];
+      const files = message.response?.file_links || [];
+      const pages = message.response?.related_content || [];
 
-      const inlineImages = async (root: HTMLElement) => {
-        const imgs = Array.from(root.querySelectorAll('img')) as HTMLImageElement[];
-        const fallback = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="24" viewBox="0 0 64 24"><rect width="64" height="24" fill="%23ffffff"/><text x="8" y="16" font-size="12" fill="%236b7280">Image</text></svg>';
-        await Promise.all(imgs.map(async (img) => {
-          const src = img.getAttribute('src') || '';
-          const proxied = getExportableImageUrl(src);
-          img.src = proxied;
-          await new Promise<void>((resolve) => {
-            img.onload = () => resolve();
-            img.onerror = () => { img.src = fallback; resolve(); };
-          });
-        }));
-      };
+      const TableView: React.FC<{ t: Table }> = ({ t }) => (
+        <PdfView style={styles.table}>
+          {t.title ? <PdfText style={styles.tableTitle}>{t.title}</PdfText> : null}
+          {t.headers && t.headers.length ? (
+            <PdfView style={[styles.tableRow, styles.tableHeader]}>
+              {t.headers.map((h, i) => (
+                <PdfText key={i} style={[styles.tableCell, i === t.headers.length - 1 ? styles.lastCell : undefined]}>{h}</PdfText>
+              ))}
+            </PdfView>
+          ) : null}
+          {t.rows.map((r, ri) => (
+            <PdfView key={ri} style={styles.tableRow}>
+              {r.map((c, ci) => (
+                <PdfText key={ci} style={[styles.tableCell, ci === r.length - 1 ? styles.lastCell : undefined]}>{c}</PdfText>
+              ))}
+            </PdfView>
+          ))}
+        </PdfView>
+      );
 
-      const pdf = new jsPDF('p', 'pt', 'a4');
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 36; // keep decent margins
-      const contentWidth = pageWidth - margin * 2;
+      const doc = (
+        <PdfDocument>
+          <Page size="A4" style={styles.page}>
+            {message.query ? <PdfText style={styles.title}>{message.query}</PdfText> : null}
+            {paras.map((p, i) => (
+              <PdfText key={i} style={styles.paragraph}>{p}</PdfText>
+            ))}
+            {tables.length ? <PdfText style={styles.sectionTitle}>Tables</PdfText> : null}
+            {tables.map((t, i) => (<TableView key={i} t={t} />))}
+            {files.length ? <PdfText style={styles.sectionTitle}>Files</PdfText> : null}
+            {files.map((f, i) => (<PdfText key={i} style={styles.paragraph}>• {f.title}: {f.url}</PdfText>))}
+            {pages.length ? <PdfText style={styles.sectionTitle}>Related Pages</PdfText> : null}
+            {pages.map((p, i) => (<PdfText key={i} style={styles.paragraph}>• {p.title}: {p.url}</PdfText>))}
+          </Page>
+        </PdfDocument>
+      );
 
-      const html = buildExportHtml();
-      const container = createTempContainer(html, Math.floor(contentWidth));
-      await inlineImages(container);
-
-      const root = container.firstElementChild as HTMLElement;
-      const blocks: HTMLElement[] = [];
-      const collectBlocks = (el: HTMLElement) => {
-        Array.from(el.children).forEach((child) => {
-          const c = child as HTMLElement;
-          if (c.classList && c.classList.contains('answer-block')) {
-            Array.from(c.children).forEach(gc => blocks.push(gc as HTMLElement));
-          } else {
-            blocks.push(c);
-          }
-        });
-      };
-      if (root) collectBlocks(root);
-
-      let y = margin;
-      const blockSpacing = 12;
-
-      const addSlice = (srcCanvas: HTMLCanvasElement, sy: number, sh: number) => {
-        const ratio = contentWidth / srcCanvas.width;
-        const sliceHeightPt = sh * ratio;
-        if (y + sliceHeightPt > pageHeight - margin) {
-          pdf.addPage();
-          y = margin;
-        }
-        const sliceCanvas = document.createElement('canvas');
-        sliceCanvas.width = srcCanvas.width;
-        sliceCanvas.height = sh;
-        const sctx = sliceCanvas.getContext('2d')!;
-        sctx.drawImage(srcCanvas, 0, sy, srcCanvas.width, sh, 0, 0, sliceCanvas.width, sh);
-        const data = sliceCanvas.toDataURL('image/png');
-        pdf.addImage(data, 'PNG', margin, y, contentWidth, sliceHeightPt);
-        y += sliceHeightPt + blockSpacing;
-      };
-
-      for (const node of blocks) {
-        const canvas = await html2canvas(node, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-        const ratio = contentWidth / canvas.width;
-        const hPt = canvas.height * ratio;
-        const remaining = pageHeight - margin - y;
-
-        if (hPt <= remaining) {
-          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, y, contentWidth, hPt);
-          y += hPt + blockSpacing;
-        } else if (hPt <= pageHeight - margin * 2) {
-          pdf.addPage();
-          y = margin;
-          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, y, contentWidth, hPt);
-          y += hPt + blockSpacing;
-        } else {
-          // Element taller than a page: slice into page-sized chunks with spacing
-          const availablePt = pageHeight - margin * 2;
-          const pagePixelHeight = Math.floor(availablePt / ratio);
-          let offset = 0;
-          while (offset < canvas.height) {
-            const sliceHeight = Math.min(pagePixelHeight, canvas.height - offset);
-            addSlice(canvas, offset, sliceHeight);
-            offset += sliceHeight;
-          }
-        }
-      }
-
-      pdf.save('hutech-response.pdf');
-      document.body.removeChild(container);
+      const instance = pdfRenderer(doc);
+      const blob = await instance.toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hutech-response.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error('PDF generation failed:', error);
       alert('PDF export failed. Please try again.');
@@ -1313,101 +1250,47 @@ const MessageActions: React.FC<{
   const generateDOCX = async () => {
     try {
       const children: (Paragraph | DocxTable)[] = [];
-      const buildExportHtml = (): string => {
-        const htmlAnswer = safeRenderMarkdown(
-          renderIcons(
-            renderTables(message.text || '', message.response?.tables || [])
-          )
-        );
-        const relatedImages = (message.response?.related_content || [])
-          .filter(i => i.image)
-          .map(i => `<div style=\"margin: 10px 0;\"><div style=\"font-weight:600;color:#374151;margin-bottom:6px;\">${i.title}</div><img src="${i.image}" alt="${i.title}" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:8px"/></div>`)
-          .join('');
-        const files = (message.response?.file_links || [])
-          .map(f => `<div style=\"margin:6px 0;\"><span>📄 </span><a href="${f.url}" target="_blank" style="color:#2563eb;text-decoration:none;">${f.title}</a></div>`)
-          .join('');
-        const pages = (message.response?.related_content || [])
-          .map(p => `<div style=\"margin:6px 0;\"><span>🔗 </span><a href="${p.url}" target="_blank" style="color:#2563eb;text-decoration:none;">${p.title}</a></div>`)
-          .join('');
-        return `
-          <div style="padding:24px; font-family: Arial, Helvetica, sans-serif; color:#1f2937; background:#fff;">
-            ${message.query ? `<h1 style=\"font-size:18px;margin:0 0 16px 0;color:#111827;\">${message.query}</h1>` : ''}
-            <div class="answer-block">${htmlAnswer}</div>
-            ${relatedImages ? `<h2 style=\"font-size:16px;margin:18px 0 8px 0;color:#111827;\">Related Images</h2>${relatedImages}` : ''}
-            ${files ? `<h2 style=\"font-size:16px;margin:18px 0 8px 0;color:#111827;\">Files</h2>${files}` : ''}
-            ${pages ? `<h2 style=\"font-size:16px;margin:18px 0 8px 0;color:#111827;\">Related Pages</h2>${pages}` : ''}
-          </div>
-        `;
-      };
 
-      const el = document.createElement('div');
-      el.style.position = 'fixed';
-      el.style.left = '-10000px';
-      el.style.top = '0';
-      el.style.width = '800px';
-      el.style.background = '#fff';
-      el.innerHTML = buildExportHtml();
-      document.body.appendChild(el);
-
-      const imgs = Array.from(el.querySelectorAll('img')) as HTMLImageElement[];
-      const fallback = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="24" viewBox="0 0 64 24"><rect width="64" height="24" fill="%23ffffff"/><text x="8" y="16" font-size="12" fill="%236b7280">Image</text></svg>';
-      await Promise.all(imgs.map(async (img) => {
-        const src = img.getAttribute('src') || '';
-        const proxied = getExportableImageUrl(src);
-        img.src = proxied;
-        await new Promise<void>((resolve) => {
-          img.onload = () => resolve();
-          img.onerror = () => { img.src = fallback; resolve(); };
-        });
-      }));
-
-      const root = el.firstElementChild as HTMLElement;
-      const blocks: HTMLElement[] = [];
-      const collectBlocks = (node: HTMLElement) => {
-        Array.from(node.children).forEach((child) => {
-          const c = child as HTMLElement;
-          if (c.classList && c.classList.contains('answer-block')) {
-            Array.from(c.children).forEach(gc => blocks.push(gc as HTMLElement));
-          } else {
-            blocks.push(c);
-          }
-        });
-      };
-      if (root) collectBlocks(root);
-
-      const maxWidth = 600;
-      const sliceMaxPx = 1400; // avoid extremely tall single images in docx
-
-      const pushCanvas = async (cnv: HTMLCanvasElement) => {
-        const ratio = Math.min(1, maxWidth / cnv.width);
-        const width = Math.round(cnv.width * ratio);
-        const height = Math.round(cnv.height * ratio);
-        const dataUrl = cnv.toDataURL('image/png');
-        const buf = await (await fetch(dataUrl)).arrayBuffer();
-        const data = new Uint8Array(buf);
-        children.push(new Paragraph({ children: [ new ImageRun({ data, transformation: { width, height } } as any) ], spacing: { after: 200 } }));
-      };
-
-      for (const node of blocks) {
-        const canvas = await html2canvas(node, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-        if (canvas.height > sliceMaxPx) {
-          let offset = 0;
-          while (offset < canvas.height) {
-            const h = Math.min(sliceMaxPx, canvas.height - offset);
-            const slice = document.createElement('canvas');
-            slice.width = canvas.width;
-            slice.height = h;
-            const sctx = slice.getContext('2d')!;
-            sctx.drawImage(canvas, 0, offset, canvas.width, h, 0, 0, slice.width, h);
-            await pushCanvas(slice);
-            offset += h;
-          }
-        } else {
-          await pushCanvas(canvas);
-        }
+      if (message.query) {
+        children.push(new Paragraph({ text: message.query, heading: HeadingLevel.HEADING_1 }));
       }
 
-      document.body.removeChild(el);
+      const plain = buildPlainAnswer();
+      const paras = plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+      paras.forEach(p => {
+        children.push(new Paragraph({ children: [new TextRun({ text: p })] }));
+      });
+
+      const tables = message.response?.tables || [];
+      tables.forEach(tbl => {
+        if (tbl.title) {
+          children.push(new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: tbl.title, bold: true })] }));
+        }
+        const rows: TableRow[] = [];
+        if (tbl.headers && tbl.headers.length) {
+          rows.push(new TableRow({ children: tbl.headers.map(h => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: h, bold: true })] })] })) }));
+        }
+        tbl.rows.forEach(r => {
+          rows.push(new TableRow({ children: r.map(c => new TableCell({ children: [new Paragraph(String(c))] })) }));
+        });
+        children.push(new DocxTable({ rows, width: { size: 100, type: WidthType.PERCENTAGE } }));
+      });
+
+      const files = message.response?.file_links || [];
+      if (files.length) {
+        children.push(new Paragraph({ spacing: { before: 200 }, children: [new TextRun({ text: 'Files', bold: true })] }));
+        files.forEach(f => {
+          children.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: `${f.title}: ${f.url}` })] }));
+        });
+      }
+
+      const pages = message.response?.related_content || [];
+      if (pages.length) {
+        children.push(new Paragraph({ spacing: { before: 200 }, children: [new TextRun({ text: 'Related Pages', bold: true })] }));
+        pages.forEach(p => {
+          children.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: `${p.title}: ${p.url}` })] }));
+        });
+      }
 
       const doc = new DocxDocument({ sections: [{ properties: {}, children }] });
       const blob = await Packer.toBlob(doc);

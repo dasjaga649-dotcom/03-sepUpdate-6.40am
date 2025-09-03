@@ -2310,7 +2310,10 @@ const getExportableImageUrl = (src: string): string => {
 
 const resolveWebhook = (): string => {
   const envHook = ((process.env.REACT_APP_N8N_WEBHOOK || (process.env as any).REACT_APP_FORM_WEBHOOK) || '').toString().trim();
-  if (envHook) return envHook;
+  if (envHook) {
+    try { localStorage.setItem('__n8n_hook', envHook); } catch {}
+    return envHook;
+  }
   try {
     const ls = localStorage.getItem('__n8n_hook');
     if (ls) return ls.trim();
@@ -2318,7 +2321,10 @@ const resolveWebhook = (): string => {
   try {
     const u = new URL(window.location.href);
     const q = (u.searchParams.get('n8n') || u.searchParams.get('webhook') || '').toString().trim();
-    if (q) return q;
+    if (q) {
+      try { localStorage.setItem('__n8n_hook', q); } catch {}
+      return q;
+    }
   } catch {}
   return '';
 };

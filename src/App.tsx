@@ -1201,7 +1201,7 @@ const MessageActions: React.FC<{
 
         drawRow(headers, true);
         rows.forEach(r => drawRow(r, false));
-        y += 8;
+        y += 16;
       };
       tables.forEach(drawTable);
 

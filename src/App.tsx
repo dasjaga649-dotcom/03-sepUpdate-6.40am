@@ -1151,7 +1151,7 @@ const MessageActions: React.FC<{
       try {
         const dataUrl = await fetchImageDataUrl(logoUrl);
         doc.addImage(dataUrl, 'PNG', margin, y, 140, 46);
-        y += 7;
+        y += 75;
       } catch {}
 
       if (message.query) addHeading(message.query);

@@ -1151,7 +1151,7 @@ const MessageActions: React.FC<{
       try {
         const dataUrl = await fetchImageDataUrl(logoUrl);
         doc.addImage(dataUrl, 'PNG', margin, y, 140, 46);
-        y += 48;
+        y += 44;
       } catch {}
 
       if (message.query) addHeading(message.query);
@@ -1170,7 +1170,7 @@ const MessageActions: React.FC<{
             const h = Math.round(height * scale);
             if (y + h > pageHeight - margin) { doc.addPage(); y = margin; }
             doc.addImage(dataUrl, 'PNG', margin, y, w, h);
-            y += h + 8;
+            y += h + 6;
           } catch {}
         }
       }
@@ -1301,8 +1301,14 @@ const MessageActions: React.FC<{
       const imgItems = (message.response?.related_content || []).filter(i => i.image) as { image: string; title?: string }[];
       for (const it of imgItems) {
         try {
+          const dataUrl = await fetchImageDataUrl(it.image);
+          const { width, height } = await getImageNaturalSize(dataUrl);
+          const maxWidth = 520;
+          const scale = Math.min(maxWidth / Math.max(1, width), 1);
+          const w = Math.round(width * scale);
+          const h = Math.round(height * scale);
           const bytes = await fetchImageBytes(it.image);
-          children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 520, height: 200 } } as any) ], spacing: { after: 200 } }));
+          children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: w, height: h } } as any) ], spacing: { after: 120 } }));
         } catch {}
       }
 

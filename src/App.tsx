@@ -1031,6 +1031,7 @@ const MessageActions: React.FC<{
       let y = margin;
 
       const addHeading = (text: string) => {
+        doc.setFont('helvetica', 'bold');
         doc.setFontSize(16);
         doc.setTextColor(17, 24, 39);
         const lines = doc.splitTextToSize(text, contentWidth);
@@ -1039,12 +1040,14 @@ const MessageActions: React.FC<{
           doc.text(line, margin, y);
           y += 20;
         });
+        doc.setFont('helvetica', 'normal');
         doc.setFontSize(11);
         doc.setTextColor(31, 41, 55);
       };
 
       const addParagraph = (text: string) => {
-        const lines = doc.splitTextToSize(text, contentWidth);
+        const sanitized = text.replace(/•\s?/g, '- ');
+        const lines = doc.splitTextToSize(sanitized, contentWidth);
         lines.forEach((line: string) => {
           if (y > pageHeight - margin) { doc.addPage(); y = margin; }
           doc.text(line, margin, y);
@@ -1088,19 +1091,23 @@ const MessageActions: React.FC<{
         const rows = tbl.rows || [];
         const cols = headers.length;
         const colWidth = contentWidth / Math.max(1, cols);
-        const baseRowHeight = 18;
+        const baseRowHeight = 24;
+        const lineH = 12; const vpad = 6;
 
         const drawRow = (cells: string[], isHeader: boolean) => {
-          const heights = cells.map((c) => doc.splitTextToSize(String(c ?? ''), colWidth - 8).length * 12);
-          const rowHeight = Math.max(baseRowHeight, Math.max(...heights));
+          const heights = cells.map((c) => {
+            const tl = doc.splitTextToSize(String(c ?? ''), colWidth - 8);
+            return Math.max(baseRowHeight, tl.length * lineH + vpad * 2);
+          });
+          const rowHeight = Math.max(...heights);
           if (y + rowHeight > pageHeight - margin) { doc.addPage(); y = margin; }
           for (let c = 0; c < cols; c++) {
             const x = margin + c * colWidth;
-            doc.rect(x, y - (rowHeight - 12), colWidth, rowHeight);
+            doc.rect(x, y, colWidth, rowHeight);
             const textLines = doc.splitTextToSize(String(cells[c] ?? ''), colWidth - 8);
             doc.setFont('helvetica', isHeader ? 'bold' : 'normal');
-            let ty = y;
-            textLines.forEach((ln: string) => { doc.text(ln, x + 4, ty); ty += 12; });
+            let ty = y + vpad + lineH;
+            textLines.forEach((ln: string) => { doc.text(ln, x + 4, ty); ty += lineH; });
           }
           y += rowHeight;
         };
@@ -1112,9 +1119,9 @@ const MessageActions: React.FC<{
       tables.forEach(drawTable);
 
       const files = message.response?.file_links || [];
-      if (files.length) { addParagraph('Files'); files.forEach(f => addParagraph(`• ${f.title}: ${f.url}`)); }
-      const pages = message.response?.related_content || [];
-      if (pages.length) { addParagraph('Related Pages'); pages.forEach(p => addParagraph(`�� ${p.title}: ${p.url}`)); }
+      if (files.length) { addParagraph('Files'); files.forEach(f => addParagraph(`- ${f.title}: ${f.url}`)); }
+      const pages = (message.response?.related_content || []).filter((p:any) => !p.image);
+      if (pages.length) { addParagraph('Related Pages'); pages.forEach((p:any) => addParagraph(`- ${p.title}: ${p.url}`)); }
 
       doc.save('hutech-response.pdf');
     } catch (error) {

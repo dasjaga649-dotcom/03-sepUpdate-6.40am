@@ -1657,13 +1657,12 @@ const InlineContactForm: React.FC = () => {
     ctx.beginPath(); ctx.moveTo(4, 6 + Math.random()*8); ctx.lineTo(W-4, H-6 - Math.random()*8); ctx.stroke();
   };
 
-  const genCaptcha = () => {
+  const genCaptcha = useCallback(() => {
     const t = makeText();
     setCaptchaText(t);
     setCaptchaInput('');
-    // ensure canvas exists on next tick
     setTimeout(() => drawCaptcha(t), 0);
-  };
+  }, []);
   useEffect(() => { genCaptcha(); }, []);
 
   const onSubmit = async (e: React.FormEvent) => {

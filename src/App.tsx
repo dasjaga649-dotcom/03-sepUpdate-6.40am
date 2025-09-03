@@ -1295,7 +1295,7 @@ const MessageActions: React.FC<{
       const plain = buildPlainAnswer();
       const paras = plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
       paras.forEach(p => {
-        children.push(new Paragraph({ children: [new TextRun({ text: p })] }));
+        children.push(new Paragraph({ children: [new TextRun({ text: p })], spacing: { after: 160 } }));
       });
 
       const imgItems = (message.response?.related_content || []).filter(i => i.image) as { image: string; title?: string }[];

@@ -147,7 +147,7 @@ function App() {
   useEffect(() => {
     const init = loadDaily();
     setDailyCount(init.count);
-  }, []);
+  }, [loadDaily]);
 
   const questionCards: QuestionCard[] = [
     {

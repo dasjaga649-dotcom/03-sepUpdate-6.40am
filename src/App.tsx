@@ -2083,7 +2083,6 @@ const AnswerGifSmart: React.FC<{ query?: string; answer?: string; related?: Rela
       usa: 'usa map technology icon',
       us: 'usa map technology icon'
     };
-    const exactFromQuery = (intentText || '').split(/[^a-z0-9]+/).map(w => w.trim()).filter(Boolean).map(w => keywordMap[w] || '').filter(Boolean);
 
     const parseEnvOverrides = (): GifOverridesMap => {
       try {

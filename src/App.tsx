@@ -1912,13 +1912,6 @@ const AnswerGifSmart: React.FC<{ query?: string; answer?: string; related?: Rela
       general: ['business','technology','network','process','workflow','collaboration','globe','corporate','office building']
     };
 
-    const buildQuery = (cat: Cat) => {
-      const toks = [...catTokens[cat]];
-      for (let i = toks.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [toks[i], toks[j]] = [toks[j], toks[i]]; }
-      const kw = [...primaryKw];
-      for (let i = kw.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [kw[i], kw[j]] = [kw[j], kw[i]]; }
-      return `${toks.slice(0,5).join(' ')} ${kw.slice(0,3).join(' ')} professional clean minimal icon illustration animated gif`;
-    };
 
     const extractSubject = (t: string): Cat | 'payroll' | 'leave' | 'office' | 'hr' | 'meeting' | 'project' | 'engagement' | 'communication' | 'industries' | 'contact' | 'about' => {
       const s = t.toLowerCase();

@@ -1114,7 +1114,7 @@ const MessageActions: React.FC<{
       const files = message.response?.file_links || [];
       if (files.length) { addParagraph('Files'); files.forEach(f => addParagraph(`• ${f.title}: ${f.url}`)); }
       const pages = message.response?.related_content || [];
-      if (pages.length) { addParagraph('Related Pages'); pages.forEach(p => addParagraph(`• ${p.title}: ${p.url}`)); }
+      if (pages.length) { addParagraph('Related Pages'); pages.forEach(p => addParagraph(`�� ${p.title}: ${p.url}`)); }
 
       doc.save('hutech-response.pdf');
     } catch (error) {
@@ -1603,7 +1603,7 @@ const InlineContactForm: React.FC = () => {
   }, []);
   useEffect(() => { genCaptcha(); }, [genCaptcha]);
 
-  const [hookUrl, setHookUrl] = useState<string>(() => resolveWebhook());
+  const [hookUrl] = useState<string>(() => resolveWebhook());
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

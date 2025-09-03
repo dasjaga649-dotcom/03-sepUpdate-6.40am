@@ -1319,6 +1319,7 @@ const MessageActions: React.FC<{
           rows.push(new TableRow({ children: r.map(c => new TableCell({ children: [new Paragraph(String(c))] })) }));
         });
         children.push(new DocxTable({ rows, width: { size: 100, type: WidthType.PERCENTAGE } }));
+        children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 200 } }));
       });
 
       const files = message.response?.file_links || [];

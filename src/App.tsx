@@ -1144,14 +1144,14 @@ const MessageActions: React.FC<{
           doc.text(line, margin, y);
           y += 16;
         });
-        y += 8;
+        y += 6;
       };
 
       const logoUrl = 'https://cdn.builder.io/api/v1/image/assets%2Fdc4265ec2f2449c79371971938c19898%2F496df066ecdc418c994b8726633ae9a3?format=png&width=800';
       try {
         const dataUrl = await fetchImageDataUrl(logoUrl);
         doc.addImage(dataUrl, 'PNG', margin, y, 140, 46);
-        y += 70;
+        y += 56;
       } catch {}
 
       if (message.query) addHeading(message.query);
@@ -1170,7 +1170,7 @@ const MessageActions: React.FC<{
             const h = Math.round(height * scale);
             if (y + h > pageHeight - margin) { doc.addPage(); y = margin; }
             doc.addImage(dataUrl, 'PNG', margin, y, w, h);
-            y += h + 16;
+            y += h + 12;
           } catch {}
         }
       }
@@ -1201,7 +1201,7 @@ const MessageActions: React.FC<{
 
         drawRow(headers, true);
         rows.forEach(r => drawRow(r, false));
-        y += 16;
+        y += 12;
       };
       tables.forEach(drawTable);
 
@@ -1285,7 +1285,7 @@ const MessageActions: React.FC<{
       try {
         const bytes = await fetchImageBytes(logoUrl);
         children.push(new Paragraph({ children: [ new ImageRun({ data: bytes, transformation: { width: 360, height: 120 } } as any) ] }));
-        children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 300 } }));
+        children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 160 } }));
       } catch {}
 
       if (message.query) {
@@ -1295,7 +1295,7 @@ const MessageActions: React.FC<{
       const plain = buildPlainAnswer();
       const paras = plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
       paras.forEach(p => {
-        children.push(new Paragraph({ children: [new TextRun({ text: p })], spacing: { after: 160 } }));
+        children.push(new Paragraph({ children: [new TextRun({ text: p })], spacing: { after: 100 } }));
       });
 
       const imgItems = (message.response?.related_content || []).filter(i => i.image) as { image: string; title?: string }[];
@@ -1319,7 +1319,7 @@ const MessageActions: React.FC<{
           rows.push(new TableRow({ children: r.map(c => new TableCell({ children: [new Paragraph(String(c))] })) }));
         });
         children.push(new DocxTable({ rows, width: { size: 100, type: WidthType.PERCENTAGE } }));
-        children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 200 } }));
+        children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 120 } }));
       });
 
       const files = message.response?.file_links || [];

@@ -2053,35 +2053,6 @@ const AnswerGifSmart: React.FC<{ query?: string; answer?: string; related?: Rela
     };
 
 
-    const keywordMap: Record<string, string> = {
-      office: 'map location pin',
-      offices: 'map location pin',
-      location: 'map location pin',
-      address: 'office building animation',
-      headquarters: 'office building animation',
-      hq: 'office building animation',
-      booking: 'meeting handshake',
-      book: 'meeting handshake',
-      consultation: 'meeting handshake',
-      consult: 'meeting handshake',
-      meeting: 'business discussion',
-      travel: 'airplane flying',
-      flight: 'airplane flying',
-      airplane: 'airplane flying',
-      trip: 'travel map',
-      ceo: 'ceo leadership icon animation gif',
-      founder: 'founder leadership icon animation gif',
-      leader: 'leadership badge icon animation gif',
-      leadership: 'leadership team icon animation gif',
-      executive: 'executive briefcase minimal icon animation gif',
-      chairman: 'leadership badge icon animation gif',
-      about: 'corporate office building icon',
-      company: 'corporate office building icon',
-      organization: 'leadership team icon',
-      organisation: 'leadership team icon',
-      usa: 'usa map technology icon',
-      us: 'usa map technology icon'
-    };
 
     const parseEnvOverrides = (): GifOverridesMap => {
       try {

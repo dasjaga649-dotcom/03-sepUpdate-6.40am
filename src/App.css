@@ -1,6 +1,6 @@
 /* General body and typography styles */
 #body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Rubik', sans-serif;
   background-color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -753,7 +753,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 .client-page {
   height: 100vh;
   background-color: #ffffff;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Rubik', sans-serif;
   overflow-x: hidden;
   overflow-y: auto;
   display: flex;
@@ -1006,13 +1006,13 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 .client-search-form {
-  width: 100%;
-  max-width: 600px;
-  min-width: 0;
+  width: 70%;
+  max-width: 900px;
+  min-width: 400px;
   margin: 0 auto;
 }
-@media (max-width: 1024px) { .client-search-form { width: 100%; max-width: 600px; } }
-@media (max-width: 640px) { .client-search-form { width: 100%; max-width: 600px; min-width: 0; } }
+@media (max-width: 1024px) { .client-search-form { width: 80%; max-width: 760px; } }
+@media (max-width: 640px) { .client-search-form { width: 100%; max-width: 100%; min-width: 0; } }
 
 .search-input-wrapper {
   position: relative;
@@ -1147,13 +1147,13 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 .chat-search-form {
-  width: 100%;
-  max-width: 600px;
-  min-width: 0;
+  width: 70%;
+  max-width: 900px;
+  min-width: 400px;
   margin: 0 auto;
 }
-@media (max-width: 1024px) { .chat-search-form { width: 100%; max-width: 600px; } }
-@media (max-width: 640px) { .chat-search-form { width: 100%; max-width: 600px; min-width: 0; } }
+@media (max-width: 1024px) { .chat-search-form { width: 80%; max-width: 720px; } }
+@media (max-width: 640px) { .chat-search-form { width: 100%; max-width: 100%; min-width: 0; } }
 
 .chat-input-wrapper {
   position: relative;

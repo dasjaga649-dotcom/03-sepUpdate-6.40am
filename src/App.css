@@ -275,6 +275,9 @@
   .mega-menu { min-width: 520px; grid-template-columns: repeat(2, minmax(140px, 1fr)); }
 }
 
+/* Prevent horizontal overflow on small screens */
+html, body { max-width: 100%; overflow-x: hidden; }
+
 @media (max-width: 768px) {
   .mega-menu { position: fixed; left: 1rem; right: 1rem; top: 70px; min-width: auto; grid-template-columns: 1fr 1fr; }
 }
@@ -902,7 +905,7 @@
 }
 
 @media (max-width: 1024px) {
-  .question-cards-scroll { width: 80%; max-width: 720px; }
+  .question-cards-scroll { width: 80%; max-width: 720px; min-width: 0; }
 }
 @media (max-width: 640px) {
   .question-cards-scroll { width: 100%; max-width: 100%; min-width: 0; }
@@ -1389,12 +1392,12 @@
 
   .client-search-form {
     width: 70%;
-    min-width: 350px;
+    min-width: 0;
   }
 
   .question-cards-scroll {
     width: 70%;
-    min-width: 350px;
+    min-width: 0;
   }
 
   .chat-search-form {

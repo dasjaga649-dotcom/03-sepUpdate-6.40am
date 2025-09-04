@@ -1005,10 +1005,10 @@ const MessageActions: React.FC<{
   const ENABLE_MD_EXPORT = false;
 
   const handleCopyLink = () => {
-    const text = buildShareText();
-    copyToClipboard(text)
-      .then(() => alert('Q&A copied!'))
-      .catch(() => alert('Copy failed'));
+    const link = window.location.href;
+    copyToClipboard(link)
+      .then(() => alert('Link copied!'))
+      .catch(() => alert(link));
   };
 
   const generatePDF = async () => {
@@ -1441,8 +1441,8 @@ const MessageActions: React.FC<{
               </div>
 
               <div className="share-link-row">
-                <input className="share-link-input" readOnly value={buildShareText()} />
-                <button className="share-copy-button" onClick={() => { copyToClipboard(buildShareText()).then(()=>alert('Q&A copied!')).catch(()=>alert('Copy failed')); }}>Copy</button>
+                <input className="share-link-input" readOnly value={window.location.href} />
+                <button className="share-copy-button" onClick={handleCopyLink}>Copy</button>
               </div>
             </div>
           </div>

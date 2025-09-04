@@ -993,7 +993,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   max-width: 900px;
   min-width: 400px;
 }
-@media (max-width: 1024px) { .client-search-form { width: 80%; max-width: 760px; } }
+@media (max-width: 1024px) { .client-search-form { width: 70%; max-width: 760px; } }
 @media (max-width: 640px) { .client-search-form { width: 100%; max-width: 100%; min-width: 0; } }
 
 .search-input-wrapper {
@@ -1443,7 +1443,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   }
 
   .client-search-form {
-    width: 90%;
+    width: 70%;
     min-width: 280px;
   }
 

@@ -860,7 +860,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   justify-content: center;
   overflow: hidden;
 }
-@media (max-width: 640px) { .client-main { padding: 1.25rem; overflow: visible; } .welcome-section{ padding:0 0.75rem; max-width: 100%; margin: 0 auto; } .welcome-title, .welcome-subtitle { word-break: break-word; overflow-wrap: anywhere; } .client-page{ padding: 0 0.5rem; } }
+@media (max-width: 640px) { .client-main { padding: 1.25rem 0.75rem; overflow: visible; } .welcome-section{ padding:0 0.75rem; max-width: 600px; margin: 0 auto; } .welcome-title, .welcome-subtitle { word-break: break-word; overflow-wrap: anywhere; } .client-page{ padding: 0; } .client-search-container, .question-cards-container { padding: 0 0.75rem; } }
 
 .welcome-section {
   margin-bottom: 2rem;

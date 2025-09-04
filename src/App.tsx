@@ -1562,12 +1562,26 @@ const InlineContactForm: React.FC = () => {
     if (captchaInput.trim().toLowerCase() !== captchaText.toLowerCase()) { setError('Captcha answer is incorrect.'); return; }
     setSubmitting(true);
     try {
-      const hook = (hookUrl || resolveWebhook()).trim();
-      if (!hook) { setError('Form service not configured.'); setSubmitting(false); return; }
       const payload = { subject: 'contact forms Husqy', name: form.name, email: form.email, mobile: form.phone, company: form.company, message: form.message };
-      const res = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const hook = (hookUrl || resolveWebhook()).trim();
+      const candidates = [hook, '/api/contact', '/contact', '/api/form', '/form', '/api/lead', '/lead'].filter(Boolean);
+      let delivered = false;
+      let lastError: any = null;
+      for (const endpoint of candidates) {
+        try {
+          const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (res.ok) { delivered = true; break; }
+          lastError = new Error(`HTTP ${res.status}`);
+        } catch (e) { lastError = e; }
+      }
+      if (!delivered) {
+        setError(hook ? 'Submission failed. Please try again.' : 'Form service not configured.');
+        return;
+      }
       setSuccess(true);
+      setForm({ name: '', email: '', phone: '', company: '', message: '' });
+      genCaptcha();
+      setCaptchaInput('');
     } catch (err) {
       setError('Could not submit. Please try again.');
     } finally {
@@ -1592,19 +1606,19 @@ const InlineContactForm: React.FC = () => {
           <div className="limit-form-grid">
             <div>
               <label className="limit-label">Full name*</label>
-              <input className="limit-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+              <input className="limit-input" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             </div>
             <div>
               <label className="limit-label">Email*</label>
-              <input type="email" className="limit-input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+              <input type="email" className="limit-input" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
             </div>
             <div>
               <label className="limit-label">Company</label>
-              <input className="limit-input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
+              <input className="limit-input" autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
             </div>
             <div>
               <label className="limit-label">Phone*</label>
-              <input className="limit-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
+              <input type="tel" inputMode="tel" autoComplete="tel" className="limit-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
             </div>
           </div>
           <div>

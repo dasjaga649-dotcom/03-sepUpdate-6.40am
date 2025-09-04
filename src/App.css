@@ -858,7 +858,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   justify-content: center;
   overflow: hidden;
 }
-@media (max-width: 640px) { .client-main { padding: 1.25rem; overflow: visible; } }
+@media (max-width: 640px) { .client-main { padding: 1.25rem; overflow: visible; } .welcome-section{ padding:0 0.75rem; } }
 
 .welcome-section {
   margin-bottom: 2rem;
@@ -896,6 +896,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   display: flex;
   gap: 1rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 1rem 0;
   scroll-behavior: smooth;
   scrollbar-width: thin;
@@ -1046,7 +1047,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   cursor: pointer;
   transition: all 0.2s ease-in-out;
 }
-@media (max-width: 640px) { .search-send-button { width: 2.25rem; height: 2.25rem; } }
+@media (max-width: 640px) { .search-send-button { width: 2.25rem; height: 2.25rem; right: 0.25rem; } }
 
 .search-send-button:hover:not(:disabled) {
   background: rgb(17, 146, 238);

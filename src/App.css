@@ -1686,6 +1686,10 @@ input:focus {
 .captcha-refresh { width: 28px; height: 28px; border-radius: 9999px; border: 1px solid #e5e7eb; background: #fff; color: #6b7280; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .captcha-refresh:hover { background: #f9fafb; }
 .captcha-canvas { border: 1px solid #e5e7eb; border-radius: 4px; }
+@media (max-width: 520px) {
+  .captcha-row-inline { flex-wrap: wrap; }
+  .limit-input.small { max-width: 100%; flex: 1 1 160px; }
+}
 
 .share-link-row {
   display: flex;

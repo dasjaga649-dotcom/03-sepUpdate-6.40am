@@ -902,7 +902,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   scrollbar-width: thin;
   width: 50%;
   max-width: 600px;
-  min-width: 400px;
+  min-width: 0;
 }
 
 @media (max-width: 1024px) {

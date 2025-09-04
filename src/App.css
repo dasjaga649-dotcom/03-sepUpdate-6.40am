@@ -276,7 +276,8 @@
 }
 
 /* Prevent horizontal overflow on small screens */
-html, body { max-width: 100%; overflow-x: hidden; }
+html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
+@media (max-width: 640px) { .welcome-title { padding: 0 0.75rem; word-break: break-word; } .welcome-subtitle { padding: 0 0.75rem; } }
 
 @media (max-width: 768px) {
   .mega-menu { position: fixed; left: 1rem; right: 1rem; top: 70px; min-width: auto; grid-template-columns: 1fr 1fr; }

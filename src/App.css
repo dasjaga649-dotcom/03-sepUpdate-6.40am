@@ -1132,9 +1132,10 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 .chat-search-form {
-  width: 50%;
-  max-width: 800px;
-  min-width: 400px;
+  width: 100%;
+  max-width: 600px;
+  min-width: 0;
+  margin: 0 auto;
 }
 @media (max-width: 1024px) { .chat-search-form { width: 70%; max-width: 720px; } }
 @media (max-width: 640px) { .chat-search-form { width: 90%; max-width: 100%; min-width: 0; } }

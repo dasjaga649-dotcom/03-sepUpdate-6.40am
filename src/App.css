@@ -725,6 +725,10 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 
 .chat-input-sticky {
   z-index: 30;
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .chat-input-sticky { padding-left: 0.75rem; padding-right: 0.75rem; }
 }
 
 /* Transparent page Lottie overlay while searching */

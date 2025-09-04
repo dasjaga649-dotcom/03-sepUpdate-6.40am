@@ -858,12 +858,17 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
   overflow: hidden;
 }
 @media (max-width: 640px) { .client-main { padding: 1.25rem 0.75rem; overflow: visible; } .welcome-section{ padding:0 0.75rem; max-width: 600px; margin: 0 auto; } .welcome-title, .welcome-subtitle { word-break: break-word; overflow-wrap: anywhere; } .client-page{ padding: 0; } .client-search-container, .question-cards-container { padding: 0 0.75rem; } }
 
 .welcome-section {
   margin-bottom: 2rem;
+  width: 100%;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .welcome-title {
@@ -871,6 +876,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   font-weight: 700;
   color: #1f2937;
   margin-bottom: 1rem;
+  padding: 0 0.75rem;
 }
 
 .ai-text {
@@ -884,6 +890,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   font-size: 1.125rem;
   color: #6b7280;
   margin-bottom: 0;
+  padding: 0 0.75rem;
 }
 
 /* Horizontal Question Cards */

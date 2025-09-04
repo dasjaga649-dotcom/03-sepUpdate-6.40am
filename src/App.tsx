@@ -1386,18 +1386,8 @@ const MessageActions: React.FC<{
                 </button>
 
 
-                <button className="share-option" onClick={() => { copyToClipboard(buildShareText()).then(() => alert('Q&A copied!')).catch(() => alert('Copy failed')); }} title="Copy Q&A">
-                  <span className="share-icon copy">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M16 1H4a2 2 0 00-2 2v12h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z" /></svg>
-                  </span>
-                  <span className="share-label">Copy</span>
-                </button>
               </div>
 
-              <div className="share-link-row">
-                <input className="share-link-input" readOnly value={window.location.href} />
-                <button className="share-copy-button" onClick={handleCopyLink}>Copy</button>
-              </div>
             </div>
           </div>
         )}

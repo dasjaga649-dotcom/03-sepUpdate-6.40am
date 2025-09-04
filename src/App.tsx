@@ -1005,10 +1005,10 @@ const MessageActions: React.FC<{
   const ENABLE_MD_EXPORT = false;
 
   const handleCopyLink = () => {
-    const link = window.location.href;
-    copyToClipboard(link)
-      .then(() => alert('Link copied!'))
-      .catch(() => alert(link));
+    const text = buildShareText();
+    copyToClipboard(text)
+      .then(() => alert('Q&A copied!'))
+      .catch(() => alert('Copy failed'));
   };
 
   const generatePDF = async () => {

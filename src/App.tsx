@@ -938,19 +938,6 @@ const MessageActions: React.FC<{
     let text = '';
     if (message.query) text += `Question: ${message.query}\n\n`;
     text += `Answer:\n${buildPlainAnswer()}`;
-    const tablesTxt = buildTablesPlain();
-    if (tablesTxt) text += `\n${tablesTxt}`;
-    if (message.response?.related_content?.length) {
-      const imgs = message.response.related_content.filter(i => i.image);
-      if (imgs.length) {
-        text += '\nRelated Images:\n';
-        imgs.forEach(i => { text += `${i.title}: ${i.image}\n`; });
-      }
-    }
-    if (message.response?.file_links?.length) {
-      text += '\nFiles:\n';
-      message.response.file_links.forEach(f => { text += `${f.title}: ${f.url}\n`; });
-    }
     return text;
   };
 
@@ -973,7 +960,7 @@ const MessageActions: React.FC<{
   const handleShareFacebook = () => {
     try {
       const shareUrl = encodeURIComponent(window.location.href);
-      const quote = encodeURIComponent(message.query || '');
+      const quote = encodeURIComponent(buildShareText());
       const url = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}&quote=${quote}`;
       window.open(url, '_blank');
       closeShareModal();
@@ -985,9 +972,9 @@ const MessageActions: React.FC<{
 
   const handleShareX = () => {
     try {
-      const url = encodeURIComponent(window.location.href);
-      const text = encodeURIComponent((message.query ? message.query + ' — ' : '') + 'via Husqy');
-      const intent = `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
+      const base = buildShareText();
+      const text = encodeURIComponent(base.slice(0, 250));
+      const intent = `https://twitter.com/intent/tweet?text=${text}`;
       window.open(intent, '_blank');
       closeShareModal();
     } catch (error) {
@@ -998,8 +985,8 @@ const MessageActions: React.FC<{
 
   const handleShareEmail = () => {
     try {
-      const subject = message.query || 'Shared from Husqy';
-      const body = buildShareText() + `\n\n${window.location.href}`;
+      const subject = message.query || 'Shared Q&A from Husqy';
+      const body = buildShareText();
       const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       const a = document.createElement('a');
       a.href = mailto;
@@ -1413,7 +1400,7 @@ const MessageActions: React.FC<{
             <div className="share-card" role="document">
               <div className="share-card-header">
                 <div className="share-card-title">Share</div>
-                <button className="share-close" onClick={closeShareModal} aria-label="Close">��</button>
+                <button className="share-close" onClick={closeShareModal} aria-label="Close">×</button>
               </div>
               <div className="share-options">
                 <button className="share-option" onClick={handleShareWhatsApp} title="WhatsApp">
@@ -1445,7 +1432,7 @@ const MessageActions: React.FC<{
                 </button>
 
 
-                <button className="share-option" onClick={handleCopyLink} title="Copy link">
+                <button className="share-option" onClick={() => { copyToClipboard(buildShareText()).then(() => alert('Q&A copied!')).catch(() => alert('Copy failed')); }} title="Copy Q&A">
                   <span className="share-icon copy">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M16 1H4a2 2 0 00-2 2v12h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z" /></svg>
                   </span>
@@ -1454,8 +1441,8 @@ const MessageActions: React.FC<{
               </div>
 
               <div className="share-link-row">
-                <input className="share-link-input" readOnly value={window.location.href} />
-                <button className="share-copy-button" onClick={handleCopyLink}>Copy</button>
+                <input className="share-link-input" readOnly value={buildShareText()} />
+                <button className="share-copy-button" onClick={() => { copyToClipboard(buildShareText()).then(()=>alert('Q&A copied!')).catch(()=>alert('Copy failed')); }}>Copy</button>
               </div>
             </div>
           </div>

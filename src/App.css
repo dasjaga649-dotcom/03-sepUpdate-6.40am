@@ -26,6 +26,16 @@
   position: relative;
 }
 
+/* Tablet */
+@media (max-width: 1024px) {
+  .chat-history-container { width: 70%; max-width: 760px; }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .chat-history-container { width: 100%; max-width: 100%; padding-left: 0.75rem; padding-right: 0.75rem; }
+}
+
 /* Main chat history container */
 .chat-history {
   flex-grow: 1;
@@ -129,6 +139,7 @@
   margin: 1rem auto;
   object-fit: contain;
 }
+@media (max-width: 640px) { .prose img { max-height: 12rem; } }
 
 .prose a {
   color: #4f46e5;
@@ -837,6 +848,7 @@
   justify-content: center;
   overflow: hidden;
 }
+@media (max-width: 640px) { .client-main { padding: 1.25rem; } }
 
 .welcome-section {
   margin-bottom: 2rem;
@@ -880,6 +892,13 @@
   width: 50%;
   max-width: 600px;
   min-width: 400px;
+}
+
+@media (max-width: 1024px) {
+  .question-cards-scroll { width: 80%; max-width: 720px; }
+}
+@media (max-width: 640px) {
+  .question-cards-scroll { width: 100%; max-width: 100%; min-width: 0; }
 }
 
 .question-cards-scroll::-webkit-scrollbar {
@@ -963,6 +982,8 @@
   max-width: 900px;
   min-width: 400px;
 }
+@media (max-width: 1024px) { .client-search-form { width: 80%; max-width: 760px; } }
+@media (max-width: 640px) { .client-search-form { width: 100%; max-width: 100%; min-width: 0; } }
 
 .search-input-wrapper {
   position: relative;
@@ -1099,6 +1120,8 @@
   max-width: 800px;
   min-width: 400px;
 }
+@media (max-width: 1024px) { .chat-search-form { width: 70%; max-width: 720px; } }
+@media (max-width: 640px) { .chat-search-form { width: 100%; max-width: 100%; min-width: 0; } }
 
 .chat-input-wrapper {
   position: relative;

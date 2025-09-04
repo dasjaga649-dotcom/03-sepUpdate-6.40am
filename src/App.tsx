@@ -1014,6 +1014,9 @@ const MessageActions: React.FC<{
     }
   };
 
+  const ENABLE_PDF_EXPORT = false;
+  const ENABLE_MD_EXPORT = false;
+
   const handleCopyLink = () => {
     const link = window.location.href;
     copyToClipboard(link)
@@ -1022,6 +1025,7 @@ const MessageActions: React.FC<{
   };
 
   const generatePDF = async () => {
+    if (!ENABLE_PDF_EXPORT) { alert('PDF export is temporarily disabled.'); return; }
     try {
       const doc = new jsPDF('p', 'pt', 'a4');
       const margin = 36;
@@ -1131,6 +1135,7 @@ const MessageActions: React.FC<{
   };
 
   const generateMarkdown = async () => {
+    if (!ENABLE_MD_EXPORT) { alert('Markdown export is temporarily disabled.'); return; }
     try {
       const tablesToMarkdown = (tbl: Table): string => {
         const header = tbl.headers?.length ? `${tbl.headers.join(' | ')}\n${tbl.headers.map(() => '---').join(' | ')}` : '';

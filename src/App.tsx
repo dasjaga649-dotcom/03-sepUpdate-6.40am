@@ -1119,9 +1119,9 @@ const MessageActions: React.FC<{
       tables.forEach(drawTable);
 
       const files = message.response?.file_links || [];
-      if (files.length) { addParagraph('Files'); files.forEach(f => addParagraph(`- ${f.title}: ${f.url}`)); }
+      if (files.length) { y += 16; addParagraph('Files'); files.forEach(f => addParagraph(`- ${f.title}: ${f.url}`)); }
       const pages = (message.response?.related_content || []).filter((p:any) => !p.image);
-      if (pages.length) { addParagraph('Related Pages'); pages.forEach((p:any) => addParagraph(`- ${p.title}: ${p.url}`)); }
+      if (pages.length) { y += 16; addParagraph('Related Pages'); pages.forEach((p:any) => addParagraph(`- ${p.title}: ${p.url}`)); }
 
       doc.save('hutech-response.pdf');
     } catch (error) {

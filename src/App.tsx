@@ -81,6 +81,7 @@ function App() {
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const sendingRef = useRef(false);
   const [currentPage, setCurrentPage] = useState<'client' | 'chat'>('client');
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -367,6 +368,8 @@ function App() {
   const sendMessage = async (query?: string) => {
     const messageText = query || inputValue.trim();
     if (!messageText) return;
+    if (sendingRef.current) return; // prevent multiple concurrent requests
+    sendingRef.current = true;
 
     // Daily limit guard: max 10 per day
     const current = loadDaily();
@@ -544,10 +547,12 @@ function App() {
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
+      sendingRef.current = false;
     }
   };
 
   const handleSuggestionClick = (suggestion: string) => {
+    if (isLoading || sendingRef.current) return;
     setInputValue(suggestion);
     setTimeout(() => {
       sendMessage(suggestion);
@@ -555,6 +560,7 @@ function App() {
   };
 
   const handleCardClick = (card: QuestionCard) => {
+    if (isLoading || sendingRef.current) return;
     sendMessage(card.description);
   };
 
